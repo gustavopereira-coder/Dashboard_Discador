@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<!-- saved from url=(0119)file:///C:/Users/umeE7/Documents/Claude/Projects/Dashboard%20Resultado%20por%20Status/dashboard_campanhas_discador.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Desk — Campanhas Discador</title>
+<link href="./Control Desk — Campanhas Discador_files/css2" rel="stylesheet">
+<script src="./Control Desk — Campanhas Discador_files/chart.umd.js.download"></script>
+<script src="./Control Desk — Campanhas Discador_files/xlsx.full.min.js.download"></script>
+<style>
+:root {
+  --green-deep: #0d3328;
+  --green-mid: #1a4a3a;
+  --green-light: #2a6b54;
+  --green-accent: #3d9970;
+  --green-bright: #52c898;
+  --white: #ffffff;
+  --white-70: rgba(255,255,255,0.7);
+  --white-40: rgba(255,255,255,0.4);
+  --white-15: rgba(255,255,255,0.15);
+  --white-08: rgba(255,255,255,0.08);
+  --amber: #f5a623;
+  --red: #e8574a;
+  --blue: #4a9eff;
+  --purple: #9b6dff;
+  --surface: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: var(--green-deep); color: var(--white); min-height: 100vh; }
+
+/* NAVBAR */
+.navbar { background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 32px; height:60px; border-bottom:1px solid #e5e5e5; position:sticky; top:0; z-index:100; }
+.nav-logo { display:flex; align-items:center; gap:10px; }
+.nav-logo-box { background:var(--green-deep); color:#fff; font-family:'Syne',sans-serif; font-weight:800; font-size:13px; padding:6px 10px; border-radius:8px; letter-spacing:-0.5px; }
+.nav-logo-text { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; color:var(--green-deep); }
+.nav-center { display:flex; align-items:center; gap:6px; }
+.nav-btn { padding:6px 16px; border-radius:20px; font-size:13px; font-weight:500; border:none; cursor:pointer; background:transparent; color:#444; transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.nav-btn:hover { color:var(--green-deep); }
+.nav-btn.active { background:var(--green-mid); color:#fff; }
+.nav-right { font-size:12px; color:#888; display:flex; align-items:center; gap:8px; }
+.live-dot { width:8px; height:8px; background:#22c55e; border-radius:50%; display:inline-block; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(1.3);} }
+
+/* HERO */
+.hero { background:linear-gradient(135deg,var(--green-deep) 0%,var(--green-mid) 60%,var(--green-light) 100%); padding:32px 32px 0; position:relative; overflow:hidden; }
+.hero::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; background:radial-gradient(circle,rgba(82,200,152,0.12) 0%,transparent 70%); pointer-events:none; }
+.hero-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:16px; }
+.hero-title { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; line-height:1.1; margin-bottom:6px; }
+.hero-title span { color:var(--green-bright); }
+.hero-sub { font-size:13px; color:var(--white-70); letter-spacing:0.5px; text-transform:uppercase; }
+.hero-actions { display:flex; gap:10px; align-items:center; }
+.btn { padding:9px 18px; border-radius:10px; font-size:12px; font-weight:600; border:1px solid var(--border); cursor:pointer; background:var(--white-08); color:var(--white); font-family:'DM Sans',sans-serif; transition:all 0.15s; }
+.btn:hover { background:var(--white-15); }
+.btn-primary { background:var(--green-bright); color:var(--green-deep); border-color:transparent; }
+.btn-primary:hover { background:#6ad8aa; }
+.sel { padding:8px 12px; border-radius:10px; font-size:12px; border:1px solid var(--border); background:var(--green-mid); color:var(--white); font-family:'DM Sans',sans-serif; cursor:pointer; }
+.camp-tabs { display:flex; gap:4px; padding-bottom:0; flex-wrap:wrap; }
+.camp-tab { padding:10px 20px; font-size:12px; font-weight:500; color:var(--white-40); background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:all 0.15s; white-space:nowrap; font-family:'DM Sans',sans-serif; letter-spacing:0.2px; }
+.camp-tab:hover { color:var(--white-70); }
+.camp-tab.active { color:var(--green-bright); border-bottom-color:var(--green-bright); font-weight:600; }
+
+/* MAIN */
+.main { padding:24px 32px; }
+
+/* KPI */
+.kpi-strip { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:24px; }
+.kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; position:relative; overflow:hidden; transition:transform 0.2s; }
+.kpi:hover { transform:translateY(-2px); }
+.kpi-accent { position:absolute; top:0; left:0; right:0; height:2px; border-radius:14px 14px 0 0; }
+.kpi-icon { font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--white-40); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+.kpi-number { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; line-height:1; margin-bottom:8px; }
+.kpi-meta { font-size:11px; color:var(--white-40); }
+
+/* GRID */
+.row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+.col-span-2 { grid-column:span 2; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+.card-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--white); margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; }
+.card-sub { font-size:11px; color:var(--white-40); margin-bottom:16px; letter-spacing:0.3px; }
+.chart-wrap { position:relative; width:100%; }
+
+/* HEATMAP */
+.heatmap-grid { display:grid; gap:3px; font-size:10px; }
+.heatmap-header { color:var(--white-40); text-align:center; padding:3px 0; font-size:10px; }
+.heatmap-row-label { color:var(--white-40); display:flex; align-items:center; font-size:10px; padding-right:6px; }
+.heatmap-cell { height:32px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; cursor:default; transition:transform 0.15s; position:relative; }
+.heatmap-cell:hover { transform:scale(1.1); z-index:2; }
+
+/* TABLE */
+.dash-table { width:100%; border-collapse:collapse; font-size:12px; }
+.dash-table thead th { color:var(--white-40); font-weight:500; text-align:left; padding:8px 12px; border-bottom:1px solid var(--border); font-size:10px; text-transform:uppercase; letter-spacing:0.8px; white-space:nowrap; }
+.dash-table tbody tr { border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.1s; }
+.dash-table tbody tr:hover { background:var(--white-08); }
+.dash-table tbody td { padding:10px 12px; color:var(--white-70); }
+.dash-table tbody td:first-child { color:var(--white); font-weight:500; }
+.pill { padding:3px 10px; border-radius:20px; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap; }
+.pill-green { background:rgba(82,200,152,0.15); color:var(--green-bright); }
+.pill-amber { background:rgba(245,166,35,0.15); color:var(--amber); }
+.pill-red   { background:rgba(232,87,74,0.15); color:var(--red); }
+.pill-blue  { background:rgba(74,158,255,0.15); color:var(--blue); }
+.pill-purple{ background:rgba(155,109,255,0.15); color:var(--purple); }
+.bar-mini { display:flex; align-items:center; gap:6px; }
+.bar-track { flex:1; background:rgba(255,255,255,0.08); border-radius:4px; height:6px; overflow:hidden; min-width:50px; }
+.bar-fill { height:100%; border-radius:4px; }
+
+/* INSIGHTS */
+.insights { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.insight { background:var(--white-08); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+.insight-emoji { font-size:20px; margin-top:2px; }
+.insight-title { font-size:12px; font-weight:600; color:var(--white); margin-bottom:3px; }
+.insight-desc { font-size:11px; color:var(--white-40); line-height:1.5; }
+
+.section-label { font-size:10px; text-transform:uppercase; letter-spacing:1.5px; color:var(--white-40); margin-bottom:12px; margin-top:28px; display:flex; align-items:center; gap:10px; }
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.donut-legend { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.donut-item { display:flex; align-items:center; justify-content:space-between; font-size:11px; gap:14px; }
+.donut-label { display:flex; align-items:center; gap:6px; color:var(--white-70); }
+.donut-dot { width:8px; height:8px; border-radius:2px; }
+.donut-pct { font-weight:600; font-family:'Syne',sans-serif; color:var(--white); }
+
+/* MODAL */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:200; }
+.overlay.open { display:flex; }
+.modal { background:var(--green-mid); border:1px solid var(--border); border-radius:16px; padding:26px; width:min(560px, 92vw); max-height:84vh; overflow-y:auto; }
+.modal h3 { font-family:'Syne',sans-serif; font-size:16px; margin-bottom:4px; }
+.modal .m-sub { font-size:11px; color:var(--white-40); margin-bottom:18px; }
+.field { margin-bottom:14px; }
+.field label { display:block; font-size:11px; color:var(--white-40); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.8px; }
+.field input, .field select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--green-deep); color:var(--white); font-family:'DM Sans',sans-serif; font-size:13px; }
+.modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+.map-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+.map-row .map-name { flex:1; font-size:12px; color:var(--white-70); }
+.map-row select { padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--green-deep); color:var(--white); font-size:11px; font-family:'DM Sans',sans-serif; }
+.rep-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:12px; }
+.rep-row .del { background:rgba(232,87,74,0.15); color:var(--red); border:none; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:11px; }
+
+/* DROPZONE */
+.dropzone-hint { position:fixed; inset:14px; border:2px dashed var(--green-bright); border-radius:18px; background:rgba(13,51,40,0.85); z-index:300; display:none; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:20px; color:var(--green-bright); pointer-events:none; }
+.empty-state { text-align:center; padding:60px 20px; color:var(--white-40); font-size:13px; }
+@media (max-width: 900px) {
+  .kpi-strip { grid-template-columns:repeat(2,1fr); }
+  .row-2, .row-3 { grid-template-columns:1fr; }
+  .col-span-2 { grid-column:span 1; }
+  .insights { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-box">ume.</div>
+    <span class="nav-logo-text">Control Desk · Campanhas Discador</span>
+  </div>
+  <div class="nav-center">
+    <button class="nav-btn active">Discagem</button>
+    <button class="nav-btn" onclick="openModal(&#39;mapModal&#39;); renderMapList()">Mapeamento</button>
+    <button class="nav-btn" onclick="openModal(&#39;repModal&#39;); renderRepList()">Relatórios</button>
+  </div>
+  <div class="nav-right"><span class="live-dot"></span><span id="navInfo">109 relatório(s) · 22.669 discagens</span></div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="hero-title">Resultado por <span>Status</span> — Discador</div>
+      <div class="hero-sub" id="heroSub">Todas as campanhas · todo o período</div>
+    </div>
+    <div class="hero-actions">
+      <select class="sel" id="periodSel" onchange="setPeriod(this.value)">
+        <option value="all">Período: tudo</option>
+        <option value="today">Hoje</option>
+        <option value="7">Últimos 7 dias</option>
+        <option value="30">Últimos 30 dias</option>
+        <option value="custom">Período específico…</option>
+      </select>
+      <div id="customPeriod" style="display:none;gap:6px;align-items:center">
+        <input type="date" class="sel" id="perD1" onchange="setCustomPeriod()">
+        <span style="color:var(--white-40);font-size:12px">a</span>
+        <input type="date" class="sel" id="perD2" onchange="setCustomPeriod()">
+      </div>
+      <button class="btn btn-primary" onclick="document.getElementById(&#39;fileInput&#39;).click()">⬆ Importar relatório (.xlsx)</button>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple="" style="display:none" onchange="handleFiles(this.files); this.value=&#39;&#39;">
+    </div>
+  </div>
+  <div class="camp-tabs" id="campTabs"><button class="camp-tab active" onclick="setCamp(&#39;ALL&#39;)">Todas as campanhas</button><button class="camp-tab" onclick="setCamp(&#39;Odres - Onboarding Novas Lojas&#39;)">Odres - Onboarding Novas Lojas</button><button class="camp-tab" onclick="setCamp(&#39;Odres - Outros Grupos&#39;)">Odres - Outros Grupos</button><button class="camp-tab" onclick="setCamp(&#39;Ume - AIVA&#39;)">Ume - AIVA</button><button class="camp-tab" onclick="setCamp(&#39;Ume - Super Compra&#39;)">Ume - Super Compra</button></div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent">
+
+  <div class="kpi-strip" id="kpiStrip">
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--white)"></div>
+      <div class="kpi-icon">Discado <span style="font-size:16px">📋</span></div>
+      <div class="kpi-number" style="color:var(--white)">22.669</div>
+      <div class="kpi-meta">ligações no filtro</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--green-bright)"></div>
+      <div class="kpi-icon">ALO % <span style="font-size:16px">📞</span></div>
+      <div class="kpi-number" style="color:var(--green-bright)">3,0%</div>
+      <div class="kpi-meta">atendidas por humano</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--blue)"></div>
+      <div class="kpi-icon">CPC % <span style="font-size:16px">🎯</span></div>
+      <div class="kpi-number" style="color:var(--blue)">1,1%</div>
+      <div class="kpi-meta">contato c/ pessoa certa</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--amber)"></div>
+      <div class="kpi-icon">Conversão % <span style="font-size:16px">✅</span></div>
+      <div class="kpi-number" style="color:var(--amber)">0,5%</div>
+      <div class="kpi-meta">promessa / boleto / acordo</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:var(--red)"></div>
+      <div class="kpi-icon">THD % <span style="font-size:16px">🤖</span></div>
+      <div class="kpi-number" style="color:var(--red)">46,2%</div>
+      <div class="kpi-meta">tratadas pelo discador</div>
+    </div></div>
+
+  <div class="section-label">Insights do período</div>
+  <div class="insights" id="insightsWrap"><div class="insight"><div class="insight-emoji">🏆</div><div><div class="insight-title">Melhor horário: 12h–13h</div><div class="insight-desc">ALO de 4,3% nessa janela. Concentre maior volume de discagem aqui.</div></div></div><div class="insight"><div class="insight-emoji">📅</div><div><div class="insight-title">Melhor dia: Sexta</div><div class="insight-desc">ALO médio de 3,5% e conversão de 0,8%.</div></div></div><div class="insight"><div class="insight-emoji">🚀</div><div><div class="insight-title">Odres - Onboarding Novas Lojas lidera conversão</div><div class="insight-desc">Conversão de 0,7% com ALO de 2,2% no total acumulado.</div></div></div></div>
+
+  <div class="section-label">Performance por tempo</div>
+  <div class="row-2">
+    <div class="card col-span-2">
+      <div class="card-title">Métricas por hora do dia <span style="font-size:11px;color:var(--white-40);font-weight:400">ALO · CPC · Conv · THD</span></div>
+      <div class="card-sub">Média dos relatórios importados, por janela de horário</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartHora" width="913" height="200" style="display: block; box-sizing: border-box; height: 200px; width: 913px;"></canvas></div>
+    </div>
+  </div>
+
+  <div class="row-2" id="tabHoraRow" style="display:none">
+    <div class="card">
+      <div class="card-title">Tabulações por hora exata <span style="font-size:11px;color:var(--white-40);font-weight:400">ligações · atendidas</span></div>
+      <div class="card-sub">Contagem por hora real da tabulação — fora dos KPIs gerais para não duplicar</div>
+      <div id="tabHoraInsight" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartTabHora"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Conversão por dia × hora <span style="font-size:11px;color:var(--white-40);font-weight:400">ligações · atendidas</span></div>
+      <div class="card-sub">Taxa de conversão das tabulações — verde mais forte = melhor janela para converter</div>
+      <div id="convHeatmapWrap"></div>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="card">
+      <div class="card-title">Calor por dia × hora</div>
+      <div class="card-sub">ALO% médio — verde mais forte = melhor janela</div>
+      <div id="heatmapWrap"><div class="heatmap-grid" style="grid-template-columns:46px repeat(13,1fr)"><div class="heatmap-header"></div><div class="heatmap-header">07h</div><div class="heatmap-header">08h</div><div class="heatmap-header">09h</div><div class="heatmap-header">10h</div><div class="heatmap-header">11h</div><div class="heatmap-header">12h</div><div class="heatmap-header">13h</div><div class="heatmap-header">14h</div><div class="heatmap-header">15h</div><div class="heatmap-header">16h</div><div class="heatmap-header">17h</div><div class="heatmap-header">18h</div><div class="heatmap-header">19h</div><div class="heatmap-row-label">Seg</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Seg 7h: ALO 0,0% · Conv 0,0% · 38 lig.">0%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Seg 8h: ALO 0,0% · Conv 0,0% · 16 lig.">0%</div><div class="heatmap-cell" style="background:rgba(22,87,51,0.38);color:rgba(255,255,255,0.5)" title="Seg 9h: ALO 2,0% · Conv 0,0% · 496 lig.">2%</div><div class="heatmap-cell" style="background:rgba(25,98,54,0.44);color:rgba(255,255,255,0.5)" title="Seg 10h: ALO 2,6% · Conv 0,7% · 456 lig.">3%</div><div class="heatmap-cell" style="background:rgba(30,115,59,0.52);color:rgba(255,255,255,0.5)" title="Seg 11h: ALO 3,6% · Conv 0,6% · 638 lig.">4%</div><div class="heatmap-cell" style="background:rgba(33,126,62,0.58);color:rgba(255,255,255,0.9)" title="Seg 12h: ALO 4,2% · Conv 0,8% · 620 lig.">4%</div><div class="heatmap-cell" style="background:rgba(33,127,63,0.58);color:rgba(255,255,255,0.9)" title="Seg 13h: ALO 4,3% · Conv 0,7% · 610 lig.">4%</div><div class="heatmap-cell" style="background:rgba(21,81,49,0.35);color:rgba(255,255,255,0.5)" title="Seg 14h: ALO 1,7% · Conv 1,3% · 240 lig.">2%</div><div class="heatmap-cell" style="background:rgba(20,77,48,0.33);color:rgba(255,255,255,0.5)" title="Seg 15h: ALO 1,4% · Conv 0,0% · 207 lig.">1%</div><div class="heatmap-cell" style="background:rgba(31,118,60,0.54);color:rgba(255,255,255,0.5)" title="Seg 16h: ALO 3,8% · Conv 0,0% · 372 lig.">4%</div><div class="heatmap-cell" style="background:rgba(32,123,61,0.56);color:rgba(255,255,255,0.5)" title="Seg 17h: ALO 4,0% · Conv 0,0% · 198 lig.">4%</div><div class="heatmap-cell" style="background:rgba(33,126,62,0.58);color:rgba(255,255,255,0.9)" title="Seg 18h: ALO 4,2% · Conv 1,6% · 191 lig.">4%</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-row-label">Ter</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Ter 7h: ALO 0,0% · Conv 0,0% · 49 lig.">0%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Ter 8h: ALO 0,0% · Conv 0,0% · 22 lig.">0%</div><div class="heatmap-cell" style="background:rgba(28,109,57,0.49);color:rgba(255,255,255,0.5)" title="Ter 9h: ALO 3,2% · Conv 0,6% · 621 lig.">3%</div><div class="heatmap-cell" style="background:rgba(29,113,58,0.51);color:rgba(255,255,255,0.5)" title="Ter 10h: ALO 3,5% · Conv 0,3% · 890 lig.">3%</div><div class="heatmap-cell" style="background:rgba(26,100,55,0.45);color:rgba(255,255,255,0.5)" title="Ter 11h: ALO 2,8% · Conv 0,7% · 1.526 lig.">3%</div><div class="heatmap-cell" style="background:rgba(37,143,67,0.66);color:rgba(255,255,255,0.9)" title="Ter 12h: ALO 5,1% · Conv 2,2% · 370 lig.">5%</div><div class="heatmap-cell" style="background:rgba(28,108,57,0.49);color:rgba(255,255,255,0.5)" title="Ter 13h: ALO 3,2% · Conv 0,2% · 436 lig.">3%</div><div class="heatmap-cell" style="background:rgba(25,97,54,0.43);color:rgba(255,255,255,0.5)" title="Ter 14h: ALO 2,6% · Conv 0,6% · 621 lig.">3%</div><div class="heatmap-cell" style="background:rgba(24,94,53,0.42);color:rgba(255,255,255,0.5)" title="Ter 15h: ALO 2,4% · Conv 0,2% · 1.161 lig.">2%</div><div class="heatmap-cell" style="background:rgba(26,99,54,0.44);color:rgba(255,255,255,0.5)" title="Ter 16h: ALO 2,7% · Conv 0,8% · 629 lig.">3%</div><div class="heatmap-cell" style="background:rgba(21,80,49,0.35);color:rgba(255,255,255,0.5)" title="Ter 17h: ALO 1,6% · Conv 0,0% · 62 lig.">2%</div><div class="heatmap-cell" style="background:rgba(25,96,53,0.43);color:rgba(255,255,255,0.5)" title="Ter 18h: ALO 2,5% · Conv 1,5% · 199 lig.">3%</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-row-label">Qua</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Qua 7h: ALO 0,0% · Conv 0,0% · 57 lig.">0%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Qua 8h: ALO 0,0% · Conv 0,0% · 22 lig.">0%</div><div class="heatmap-cell" style="background:rgba(25,98,54,0.43);color:rgba(255,255,255,0.5)" title="Qua 9h: ALO 2,6% · Conv 0,3% · 691 lig.">3%</div><div class="heatmap-cell" style="background:rgba(26,102,55,0.46);color:rgba(255,255,255,0.5)" title="Qua 10h: ALO 2,9% · Conv 0,5% · 1.637 lig.">3%</div><div class="heatmap-cell" style="background:rgba(27,104,56,0.47);color:rgba(255,255,255,0.5)" title="Qua 11h: ALO 3,0% · Conv 0,3% · 1.339 lig.">3%</div><div class="heatmap-cell" style="background:rgba(31,119,60,0.54);color:rgba(255,255,255,0.5)" title="Qua 12h: ALO 3,8% · Conv 1,4% · 656 lig.">4%</div><div class="heatmap-cell" style="background:rgba(28,108,57,0.48);color:rgba(255,255,255,0.5)" title="Qua 13h: ALO 3,2% · Conv 0,6% · 664 lig.">3%</div><div class="heatmap-cell" style="background:rgba(27,104,56,0.47);color:rgba(255,255,255,0.5)" title="Qua 14h: ALO 3,0% · Conv 0,2% · 1.040 lig.">3%</div><div class="heatmap-cell" style="background:rgba(31,121,61,0.55);color:rgba(255,255,255,0.5)" title="Qua 15h: ALO 3,9% · Conv 0,5% · 639 lig.">4%</div><div class="heatmap-cell" style="background:rgba(23,90,52,0.40);color:rgba(255,255,255,0.5)" title="Qua 16h: ALO 2,2% · Conv 0,1% · 1.358 lig.">2%</div><div class="heatmap-cell" style="background:rgba(26,102,55,0.46);color:rgba(255,255,255,0.5)" title="Qua 17h: ALO 2,8% · Conv 0,3% · 633 lig.">3%</div><div class="heatmap-cell" style="background:rgba(21,83,49,0.36);color:rgba(255,255,255,0.5)" title="Qua 18h: ALO 1,8% · Conv 0,2% · 448 lig.">2%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Qua 19h: ALO 0,0% · Conv 0,0% · 7 lig.">0%</div><div class="heatmap-row-label">Qui</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-row-label">Sex</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Sex 7h: ALO 0,0% · Conv 0,0% · 42 lig.">0%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Sex 8h: ALO 0,0% · Conv 0,0% · 20 lig.">0%</div><div class="heatmap-cell" style="background:rgba(27,106,56,0.48);color:rgba(255,255,255,0.5)" title="Sex 9h: ALO 3,1% · Conv 0,3% · 360 lig.">3%</div><div class="heatmap-cell" style="background:rgba(31,120,60,0.55);color:rgba(255,255,255,0.5)" title="Sex 10h: ALO 3,9% · Conv 1,1% · 751 lig.">4%</div><div class="heatmap-cell" style="background:rgba(31,119,60,0.54);color:rgba(255,255,255,0.5)" title="Sex 11h: ALO 3,8% · Conv 0,9% · 341 lig.">4%</div><div class="heatmap-cell" style="background:rgba(52,200,84,0.95);color:rgba(255,255,255,0.9)" title="Sex 12h: ALO 8,3% · Conv 0,0% · 12 lig.">8%</div><div class="heatmap-cell" style="background:rgba(24,93,52,0.41);color:rgba(255,255,255,0.5)" title="Sex 13h: ALO 2,3% · Conv 0,3% · 341 lig.">2%</div><div class="heatmap-cell" style="background:rgba(13,51,40,0.20);color:rgba(255,255,255,0.5)" title="Sex 14h: ALO 0,0% · Conv 0,0% · 26 lig.">0%</div><div class="heatmap-cell" style="background:rgba(29,110,58,0.50);color:rgba(255,255,255,0.5)" title="Sex 15h: ALO 3,3% · Conv 0,8% · 391 lig.">3%</div><div class="heatmap-cell" style="background:rgba(31,120,60,0.55);color:rgba(255,255,255,0.5)" title="Sex 16h: ALO 3,9% · Conv 0,9% · 441 lig.">4%</div><div class="heatmap-cell" style="background:rgba(41,156,71,0.73);color:rgba(255,255,255,0.9)" title="Sex 17h: ALO 5,9% · Conv 3,5% · 85 lig.">6%</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-row-label">Sáb</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-row-label">Dom</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div><div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Comparativo dias da semana</div>
+      <div class="card-sub">ALO, CPC e Conversão médios por dia</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="chartDia" width="427" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 427px;"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Resultado por status</div>
+  <div class="row-3">
+    <div class="card">
+      <div class="card-title">Distribuição por indicador</div>
+      <div class="card-sub">% do total de discagens do filtro atual</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="chart-wrap" style="height:150px;width:150px;flex-shrink:0"><canvas id="chartDonut" width="150" height="150" style="display: block; box-sizing: border-box; height: 150px; width: 150px;"></canvas></div>
+        <div class="donut-legend" id="donutLegend"><div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:#f5a623"></span>Conversão</span><span class="donut-pct">0,5%</span></div><div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:#4a9eff"></span>CPC</span><span class="donut-pct">0,6%</span></div><div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:#52c898"></span>ALO</span><span class="donut-pct">1,9%</span></div><div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:#e8574a"></span>THD</span><span class="donut-pct">46,2%</span></div><div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:#9b6dff"></span>Improdutivo</span><span class="donut-pct">50,8%</span></div></div>
+      </div>
+    </div>
+    <div class="card col-span-2">
+      <div class="card-title">Detalhamento por status
+        <button class="btn" style="padding:5px 12px;font-size:11px" onclick="openModal(&#39;mapModal&#39;); renderMapList()">✎ Editar mapeamento</button>
+      </div>
+      <div class="card-sub">Todos os status do discador no filtro atual</div>
+      <div style="max-height:340px;overflow-y:auto">
+        <table class="dash-table" id="statusTable">
+          <thead><tr><th>Status</th><th>Indicador</th><th>Qtde</th><th>% do total</th></tr></thead>
+          <tbody><tr>
+      <td>Não Atende</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>8.244</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#9b6dff"></div></div>36,4%</div></td>
+    </tr><tr>
+      <td>THD - Anúncio da Operadora</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>7.985</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:97%;background:#e8574a"></div></div>35,2%</div></td>
+    </tr><tr>
+      <td>THD - Atendimento de Máquina</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>1.164</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:14%;background:#e8574a"></div></div>5,1%</div></td>
+    </tr><tr>
+      <td>THD - Cliente Mudo</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>1.004</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:12%;background:#e8574a"></div></div>4,4%</div></td>
+    </tr><tr>
+      <td>Ligação Rejeitada</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>976</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:12%;background:#9b6dff"></div></div>4,3%</div></td>
+    </tr><tr>
+      <td>Número Inexistente</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>578</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:7%;background:#9b6dff"></div></div>2,5%</div></td>
+    </tr><tr>
+      <td>Não Atende - Operadora</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>560</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:7%;background:#9b6dff"></div></div>2,5%</div></td>
+    </tr><tr>
+      <td>Desligado Sem Operadores Livres</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>352</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:4%;background:#9b6dff"></div></div>1,6%</div></td>
+    </tr><tr>
+      <td>Canal Indisponivel</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>339</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:4%;background:#9b6dff"></div></div>1,5%</div></td>
+    </tr><tr>
+      <td>ATENDE E DESLIGA</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>294</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:4%;background:#52c898"></div></div>1,3%</div></td>
+    </tr><tr>
+      <td>Bloqueado Cadastro no Totalip.</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>279</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:3%;background:#9b6dff"></div></div>1,2%</div></td>
+    </tr><tr>
+      <td>LIGAÇÃO MUDA/CAIXA POSTAL/MENSAGEM ELETRONICA</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>121</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#9b6dff"></div></div>0,5%</div></td>
+    </tr><tr>
+      <td>THD - Ligação Muda</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>115</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#e8574a"></div></div>0,5%</div></td>
+    </tr><tr>
+      <td>THD - Desligado Antes da Decisão</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>108</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#e8574a"></div></div>0,5%</div></td>
+    </tr><tr>
+      <td>THD - Atendimento de Padrão Conhecido</td>
+      <td><span class="pill pill-red">THD</span></td>
+      <td>97</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#e8574a"></div></div>0,4%</div></td>
+    </tr><tr>
+      <td>BOLETO ENVIADO</td>
+      <td><span class="pill pill-amber">Conversão</span></td>
+      <td>87</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#f5a623"></div></div>0,4%</div></td>
+    </tr><tr>
+      <td>LIGAÇÃO CAI/CLIENTE DESLIGA</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>63</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#4a9eff"></div></div>0,3%</div></td>
+    </tr><tr>
+      <td>SEM RETORNO TERCEIRO/CLIENTE</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>47</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:#52c898"></div></div>0,2%</div></td>
+    </tr><tr>
+      <td>DESCONHECE CLIENTE</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>41</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#52c898"></div></div>0,2%</div></td>
+    </tr><tr>
+      <td>CLIENTE PEGARÁ 2º VIA DE BOLETO APP</td>
+      <td><span class="pill pill-amber">Conversão</span></td>
+      <td>26</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#f5a623"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>RECADO</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>25</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#52c898"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>Tempo Máximo para Tabulação Excedido</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>24</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#9b6dff"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>Abandono na Fila de Espera</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>22</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#9b6dff"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>Entregue Sem Tabulação</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>18</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#52c898"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>RECUSA SE A PASSAR RECADO</td>
+      <td><span class="pill pill-green">ALO</span></td>
+      <td>13</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#52c898"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>ACIONAMENTO PREVENTIVO CONFIRMADO - ORIGINAL</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>13</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>COMPRA PARA TERCEIROS</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>12</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,1%</div></td>
+    </tr><tr>
+      <td>SEM CONDIÇÃO OU INTERESSE DE PAGAMENTO</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>11</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>Ocupado</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>10</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#9b6dff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>ALEGA PAGAMENTO REALIZADO</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>10</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>PROMESSA DE PAGAMENTO - EM LOJA</td>
+      <td><span class="pill pill-amber">Conversão</span></td>
+      <td>10</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#f5a623"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>CLIENTE PEDE RETORNO</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>9</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>DESCONHECE A DIVIDA</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>7</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>Encerrou na URA</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>2</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#9b6dff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>Mensagem Eletrônica Total IP</td>
+      <td><span class="pill pill-purple">Improdutivo</span></td>
+      <td>2</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#9b6dff"></div></div>0,0%</div></td>
+    </tr><tr>
+      <td>ACIONAMENTO PREVENTIVO</td>
+      <td><span class="pill pill-blue">CPC</span></td>
+      <td>1</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:#4a9eff"></div></div>0,0%</div></td>
+    </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label" id="opSectionLabel" style="">Visão por operador</div>
+  <div class="row-2" id="opRow" style="">
+    <div class="card">
+      <div class="card-title">Alô · CPC · Conversão por operador</div>
+      <div class="card-sub">Tabulações humanas do export completo do discador, no filtro atual</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartOps" width="348" height="240" style="display: block; box-sizing: border-box; height: 240px; width: 348px;"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ranking de operadores</div>
+      <div class="card-sub">CPC% e Conv% calculados sobre o Alô de cada operador · TMA = tempo médio por tabulação</div>
+      <div style="max-height:280px;overflow-y:auto">
+        <table class="dash-table" id="opTable">
+          <thead><tr><th>Operador</th><th>Tabulações</th><th>Alô</th><th>CPC</th><th>CPC%</th><th>Conv</th><th>Conv%</th><th>TMA</th></tr></thead>
+          <tbody><tr>
+      <td>Maraiza Ferreira Pereira</td>
+      <td>274</td>
+      <td style="color:var(--green-bright);font-weight:600">245</td>
+      <td>119</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--blue)"></div></div>48,6%</div></td>
+      <td>74</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--amber)"></div></div>30,2%</div></td>
+      <td>1:33</td>
+    </tr><tr>
+      <td>Pamela Isabelle</td>
+      <td>249</td>
+      <td style="color:var(--green-bright);font-weight:600">205</td>
+      <td>46</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--blue)"></div></div>22,4%</div></td>
+      <td>7</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--amber)"></div></div>3,4%</div></td>
+      <td>0:49</td>
+    </tr><tr>
+      <td>Kayke Araujo</td>
+      <td>84</td>
+      <td style="color:var(--green-bright);font-weight:600">70</td>
+      <td>32</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:46%;background:var(--blue)"></div></div>45,7%</div></td>
+      <td>19</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--amber)"></div></div>27,1%</div></td>
+      <td>1:37</td>
+    </tr><tr>
+      <td>Raquel Moreira</td>
+      <td>96</td>
+      <td style="color:var(--green-bright);font-weight:600">64</td>
+      <td>25</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:39%;background:var(--blue)"></div></div>39,1%</div></td>
+      <td>6</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:9%;background:var(--amber)"></div></div>9,4%</div></td>
+      <td>0:42</td>
+    </tr><tr>
+      <td>Rayara Danielle Silva Macedo</td>
+      <td>74</td>
+      <td style="color:var(--green-bright);font-weight:600">63</td>
+      <td>7</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--blue)"></div></div>11,1%</div></td>
+      <td>2</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--amber)"></div></div>3,2%</div></td>
+      <td>0:50</td>
+    </tr><tr>
+      <td>Larissa de Mello Rosário</td>
+      <td>34</td>
+      <td style="color:var(--green-bright);font-weight:600">27</td>
+      <td>13</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--blue)"></div></div>48,1%</div></td>
+      <td>11</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:41%;background:var(--amber)"></div></div>40,7%</div></td>
+      <td>2:03</td>
+    </tr><tr>
+      <td>Andressa Bruna</td>
+      <td>21</td>
+      <td style="color:var(--green-bright);font-weight:600">13</td>
+      <td>7</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--blue)"></div></div>53,8%</div></td>
+      <td>4</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--amber)"></div></div>30,8%</div></td>
+      <td>1:56</td>
+    </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Melhor janela por campanha</div>
+  <div class="row-2">
+    <div class="card col-span-2">
+      <div class="card-title">Horário e dia ideais <span style="font-size:11px;color:var(--white-40);font-weight:400">baseado em ALO% dos relatórios importados</span></div>
+      <div class="card-sub">Quanto mais relatórios em horários diferentes, mais precisa fica a recomendação</div>
+      <div id="bestSlots" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px"><div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Odres - Onboarding Novas Lojas</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <div style="flex:1;background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor hora</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#52c898">13h–14h</div>
+        </div>
+        <div style="flex:1;background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor dia</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#4a9eff">Quarta</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">ALO pico:</span><span style="font-size:11px;font-weight:600;color:#52c898">3,4%</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.2)">|</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">Conv pico:</span><span style="font-size:11px;font-weight:600;color:#f5a623">1,0%</span>
+      </div>
+    </div><div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Odres - Outros Grupos</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <div style="flex:1;background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor hora</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#52c898">12h–13h</div>
+        </div>
+        <div style="flex:1;background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor dia</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#4a9eff">Terça</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">ALO pico:</span><span style="font-size:11px;font-weight:600;color:#52c898">2,5%</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.2)">|</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">Conv pico:</span><span style="font-size:11px;font-weight:600;color:#f5a623">0,6%</span>
+      </div>
+    </div><div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Ume - AIVA</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <div style="flex:1;background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor hora</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#52c898">12h–13h</div>
+        </div>
+        <div style="flex:1;background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor dia</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#4a9eff">Quarta</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">ALO pico:</span><span style="font-size:11px;font-weight:600;color:#52c898">100,0%</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.2)">|</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">Conv pico:</span><span style="font-size:11px;font-weight:600;color:#f5a623">0,6%</span>
+      </div>
+    </div><div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Ume - Super Compra</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <div style="flex:1;background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor hora</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#52c898">12h–13h</div>
+        </div>
+        <div style="flex:1;background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor dia</div>
+          <div style="font-family:&#39;Syne&#39;,sans-serif;font-weight:700;font-size:16px;color:#4a9eff">Segunda</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">ALO pico:</span><span style="font-size:11px;font-weight:600;color:#52c898">4,4%</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.2)">|</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">Conv pico:</span><span style="font-size:11px;font-weight:600;color:#f5a623">1,4%</span>
+      </div>
+    </div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Detalhamento por campanha</div>
+  <div class="card" style="margin-bottom:32px">
+    <div class="card-title" style="margin-bottom:16px">Resumo operacional</div>
+    <table class="dash-table" id="campTable">
+      <thead><tr><th>Campanha</th><th>Relatórios</th><th>Discado</th><th>ALO%</th><th>CPC%</th><th>Conv%</th><th>THD%</th><th>Melhor hora</th><th>Melhor dia</th></tr></thead>
+      <tbody><tr>
+      <td>Odres - Onboarding Novas Lojas</td><td>23</td><td>590</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--green-bright)"></div></div>2,2%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--blue)"></div></div>1,0%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--amber)"></div></div>0,7%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--red)"></div></div>41,7%</div></td>
+      <td style="color:var(--green-bright)">13h–14h</td>
+      <td style="color:var(--blue)">Quarta</td>
+    </tr><tr>
+      <td>Odres - Outros Grupos</td><td>21</td><td>693</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--green-bright)"></div></div>2,0%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--blue)"></div></div>0,6%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--amber)"></div></div>0,4%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:49%;background:var(--red)"></div></div>49,1%</div></td>
+      <td style="color:var(--green-bright)">12h–13h</td>
+      <td style="color:var(--blue)">Terça</td>
+    </tr><tr>
+      <td>Ume - AIVA</td><td>17</td><td>5.352</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--green-bright)"></div></div>3,0%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--blue)"></div></div>0,8%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:0%;background:var(--amber)"></div></div>0,2%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--red)"></div></div>41,9%</div></td>
+      <td style="color:var(--green-bright)">12h–13h</td>
+      <td style="color:var(--blue)">Quarta</td>
+    </tr><tr>
+      <td>Ume - Super Compra</td><td>48</td><td>16.034</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--green-bright)"></div></div>3,1%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--blue)"></div></div>1,2%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:1%;background:var(--amber)"></div></div>0,6%</div></td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--red)"></div></div>47,7%</div></td>
+      <td style="color:var(--green-bright)">12h–13h</td>
+      <td style="color:var(--blue)">Segunda</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- DROP HINT -->
+<div class="dropzone-hint" id="dropHint">Solte o relatório aqui para importar</div>
+
+<!-- MODAL: confirmar importação -->
+<div class="overlay" id="importModal">
+  <div class="modal">
+    <h3>Importar relatório</h3>
+    <div class="m-sub" id="importInfo"></div>
+    <div class="field" id="impCampField">
+      <label>Campanha</label>
+      <input id="impCamp" list="campList" placeholder="Ex.: Ume – Super Compra">
+      <datalist id="campList"></datalist>
+    </div>
+    <div class="field" id="impDateField">
+      <label>Período da discagem</label>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="date" id="impDateStart" style="flex:1">
+        <span style="color:var(--white-40);font-size:12px">até</span>
+        <input type="date" id="impDateEnd" style="flex:1">
+      </div>
+      <div style="font-size:10px;color:var(--white-40);margin-top:5px">Relatório de 1 dia: deixe as duas datas iguais. Corte semanal: ex. 01/06 até 06/06.</div>
+    </div>
+    <div class="field" id="impHourField">
+      <label>Janela de atuação da campanha</label>
+      <div style="display:flex;gap:10px;align-items:center">
+        <select id="impHourStart" style="flex:1" onchange="syncHourEnd()"></select>
+        <span style="color:var(--white-40);font-size:12px">até</span>
+        <select id="impHourEnd" style="flex:1"></select>
+      </div>
+      <div style="font-size:10px;color:var(--white-40);margin-top:5px">Ex.: campanha programada de 09h às 13h → escolha 09h até 13h. O relatório conta em todas as horas dessa janela.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="cancelImport()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmImport()">Salvar relatório</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: mapeamento -->
+<div class="overlay" id="mapModal">
+  <div class="modal">
+    <h3>Mapeamento de status → indicador</h3>
+    <div class="m-sub">Define como cada status do discador entra nos KPIs. Hierarquia: ALO% inclui CPC e Conversão; CPC% inclui Conversão.</div>
+    <div id="mapList"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="resetMap()">Restaurar padrão</button>
+      <button class="btn btn-primary" onclick="closeModal(&#39;mapModal&#39;); renderAll()">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: relatórios -->
+<div class="overlay" id="repModal">
+  <div class="modal">
+    <h3>Relatórios importados</h3>
+    <div class="m-sub">Os dados ficam salvos neste navegador (localStorage). Use exportar para backup.</div>
+    <div id="repList"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="exportJSON()">⬇ Exportar backup</button>
+      <button class="btn" onclick="document.getElementById(&#39;jsonInput&#39;).click()">⬆ Importar backup</button>
+      <input type="file" id="jsonInput" accept=".json" style="display:none" onchange="importJSON(this.files[0]); this.value=&#39;&#39;">
+      <button class="btn btn-primary" onclick="closeModal(&#39;repModal&#39;)">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const CATS = {
+  conv: { label:'Conversão',  color:'#f5a623', pill:'pill-amber'  },
+  cpc:  { label:'CPC',        color:'#4a9eff', pill:'pill-blue'   },
+  alo:  { label:'ALO',        color:'#52c898', pill:'pill-green'  },
+  thd:  { label:'THD',        color:'#e8574a', pill:'pill-red'    },
+  imp:  { label:'Improdutivo',color:'#9b6dff', pill:'pill-purple' },
+};
+const CAT_ORDER = ['conv','cpc','alo','thd','imp'];
+const HOURS = [7,8,9,10,11,12,13,14,15,16,17,18,19];
+const DAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DAY_ORDER = [1,2,3,4,5,6,0]; // Seg..Dom
+
+/* Mapeamento conforme página "✍🏼 Tabulações" do Notion (Alô / CPC / Conversão / Informações / BadCall).
+   Informações = contato com o próprio cliente → conta como CPC. BadCall → Improdutivo. */
+const DEFAULT_MAP = {
+  // CONVERSÃO
+  'BOLETO ENVIADO':'conv',
+  'PROMESSA DE PAGAMENTO - EM LOJA':'conv',
+  'CLIENTE PEGARÁ 2º VIA DE BOLETO APP':'conv',
+  'ACORDO FORMALIZADO':'conv',
+  // CPC
+  'LIGAÇÃO CAI/CLIENTE DESLIGA':'cpc',
+  'SEM CONDIÇÃO OU INTERESSE DE PAGAMENTO':'cpc',
+  'CLIENTE PEDE RETORNO':'cpc',
+  'COMPRA PARA TERCEIROS':'cpc',
+  'ALEGA PAGAMENTO REALIZADO':'cpc',
+  'ACIONAMENTO PREVENTIVO':'cpc',
+  'ACIONAMENTO PREVENTIVO CONFIRMADO - ORIGINAL':'cpc',
+  'ACIONAMENTO PREVENTIVO CONFIRMADO - RENEG':'cpc',
+  'DESCONHECE A DIVIDA':'cpc',
+  'NEGOCIAÇÃO EM ANDAMENTO':'cpc',
+  'DESBLOQUEIO PARA PAGAMENTO':'cpc',
+  // INFORMAÇÕES (contato com o cliente) → CPC
+  'APLICATIVO UME':'cpc',
+  'AUMENTO DE LIMITE':'cpc',
+  'BUSCA DE LOJA PARCEIRA':'cpc',
+  'CANCELAMENTO DE CADASTRO':'cpc',
+  'CANCELAMENTO DE COMPRAS':'cpc',
+  'COMO COMPRAR, PAGAR E USAR A UME':'cpc',
+  'DÚVIDA SOBRE PARCELAMENTO OU NEGOCIAÇÃO':'cpc',
+  'DÚVIDAS APPLICATION':'cpc',
+  'DÚVIDAS DE COMO EFETUAR COMPRA':'cpc',
+  'INFORMAÇÕES VAREJISTAS':'cpc',
+  'LIMITE E SALDO DEVEDOR':'cpc',
+  'TROCA DE TELEFONE':'cpc',
+  'VALIDAÇÃO DE COMPRA':'cpc',
+  'ATUALIZAÇÃO DE LIMITE':'cpc',
+  'CONFIRMAÇÃO DE PAGAMENTO':'cpc',
+  'RECLAMAÇÃO LOJA/PRODUTO':'cpc',
+  'DUVIDAS SOBRE BLOQUEIO':'cpc',
+  'DESBLOQUEIO - COMPROVANTE':'cpc',
+  'LIMITE DE DESBLOQUEIOS ATINGIDO':'cpc',
+  // ALÔ (atendeu, mas não é a pessoa certa / sem tratativa)
+  'DESCONHECE CLIENTE':'alo',
+  'RECADO':'alo',
+  'RECUSA SE A PASSAR RECADO':'alo',
+  'CLIENTE SE RECUSA A FALAR':'alo',
+  'ATENDE E DESLIGA':'alo',
+  'SEM RETORNO CLIENTE OU TERCEIRO':'alo',
+  'SEM RETORNO TERCEIRO/CLIENTE':'alo',
+  'CADASTRO COM TELEFONE DE TERCEIROS':'alo',
+  'TRATATIVA DE ÓBITO':'alo',
+  'ENTREGUE SEM TABULAÇÃO':'alo',
+  // BADCALL → IMPRODUTIVO
+  'LIGAÇÃO MUDA/CAIXA POSTAL/MENSAGEM ELETRONICA':'imp',
+  'LIGAÇÃO MUDA/CAIXA POSTAL/MENSAGEM ELETRÔNICA':'imp',
+  'TELEFONE NÃO ATENDE':'imp',
+  'TELEFONE OCUPADO':'imp',
+  'TRANSFERÊNCIA':'imp',
+  // FALHAS DE DISCAGEM → IMPRODUTIVO
+  'NÃO ATENDE':'imp',
+  'NÃO ATENDE - OPERADORA':'imp',
+  'NÚMERO INEXISTENTE':'imp',
+  'LIGAÇÃO REJEITADA':'imp',
+  'CANAL INDISPONIVEL':'imp',
+  'BLOQUEADO CADASTRO NO TOTALIP':'imp',
+  'DESLIGADO SEM OPERADORES LIVRES':'imp',
+  // DAILY TOTALIP (linhas agregadas / sintéticas)
+  'CONVERSÃO':'conv',
+  'CPC (SEM CONVERSÃO)':'cpc',
+  'ALÔ (DEMAIS ATENDIDAS)':'alo',
+  'NÃO ATENDE (MAILLING)':'imp',
+  'OCUPADO (MAILLING)':'imp',
+  'NÚMERO INVÁLIDO (MAILLING)':'imp',
+  'OUTROS':'imp',
+  'DESLIGADO SEM OPERADORES LIVRES (CAPACIDADE OPERACIONAL)':'imp',
+  'ABANDONO NA FILA DE ESPERA (CAPACIDADE OPERACIONAL)':'imp',
+  'REJEITADA OPERAÇÃO (TNA)':'imp',
+  'ROTA INDISPONÍVEL (CAPACIDADE CANAIS)':'imp',
+  'ROTA CONGESTIONADA (CAPACIDADE CANAIS)':'imp',
+};
+
+const SEED = [{
+  id:'seed-1', camp:'Campanha Teste', d1:'2026-06-10', d2:'2026-06-10', h1:13, h2:14,
+  statuses:[
+    ['THD - Anúncio da Operadora',1204],['Não Atende',971],['Número Inexistente',350],
+    ['Ligação Rejeitada',316],['THD - Atendimento de Máquina',206],['THD - Cliente Mudo',146],
+    ['Não Atende - Operadora',93],['Bloqueado Cadastro no Totalip.',48],['ATENDE E DESLIGA',46],
+    ['Canal Indisponivel',44],['LIGAÇÃO MUDA/CAIXA POSTAL/MENSAGEM ELETRONICA',21],
+    ['THD - Desligado Antes da Decisão',15],['BOLETO ENVIADO',12],['THD - Atendimento de Padrão Conhecido',12],
+    ['THD - Ligação Muda',11],['Desligado Sem Operadores Livres',10],['LIGAÇÃO CAI/CLIENTE DESLIGA',8],
+    ['CLIENTE PEGARÁ 2º VIA DE BOLETO APP',7],['RECADO',5],['Entregue Sem Tabulação',5],
+    ['SEM CONDIÇÃO OU INTERESSE DE PAGAMENTO',3],['SEM RETORNO TERCEIRO/CLIENTE',3],['DESCONHECE CLIENTE',3],
+    ['ALEGA PAGAMENTO REALIZADO',2],['PROMESSA DE PAGAMENTO - EM LOJA',2],['DESCONHECE A DIVIDA',2],
+    ['COMPRA PARA TERCEIROS',1]
+  ]
+}];
+
+/* ================= STATE ================= */
+let reports = load('cdReports') ?? SEED.slice();
+// migração: relatórios antigos com hora única → janela de 1h; data única → período de 1 dia
+reports.forEach(r => {
+  if (r.h1 == null) { r.h1 = r.hour ?? 8; r.h2 = (r.hour ?? 8) + 1; delete r.hour; }
+  if (r.d1 == null) { r.d1 = r.date; r.d2 = r.date; delete r.date; }
+});
+let userMap = load('cdMap') ?? {};
+let curCamp = 'ALL';
+let curPeriod = 'all';
+let curD1 = null, curD2 = null;
+let pendingQueue = [];
+const charts = {};
+
+function load(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function save(){ localStorage.setItem('cdReports', JSON.stringify(reports)); localStorage.setItem('cdMap', JSON.stringify(userMap)); }
+
+const norm = s => String(s).trim().toUpperCase().replace(/\.+$/,'');
+function getCat(name){
+  const n = norm(name);
+  if (userMap[n]) return userMap[n];
+  if (DEFAULT_MAP[n]) return DEFAULT_MAP[n];
+  if (n.startsWith('THD')) return 'thd';
+  return 'imp';
+}
+
+/* ================= AGGREGATION ================= */
+function filteredReports(){
+  let cut = null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (curPeriod === 'today') cut = today;
+  else if (curPeriod !== 'all' && curPeriod !== 'custom') { cut = new Date(today); cut.setDate(cut.getDate() - parseInt(curPeriod)); }
+  return reports.filter(r => {
+    if (curCamp !== 'ALL' && r.camp !== curCamp) return false;
+    if (curPeriod === 'custom') return !(r.d2 < curD1 || r.d1 > curD2); // sobreposição com o intervalo
+    if (cut){ const [y,m,d] = r.d2.split('-').map(Number); if (new Date(y,m-1,d) < cut) return false; }
+    if (curPeriod === 'today'){ const [y,m,d] = r.d1.split('-').map(Number); if (new Date(y,m-1,d) > today) return false; }
+    return true;
+  });
+}
+// Relatórios de ligações (src:'calls') só contêm atendidas → ficam fora dos KPIs do discador
+const dialReports = () => filteredReports().filter(r => r.src !== 'calls');
+const callReports = () => filteredReports().filter(r => r.src === 'calls');
+function agg(reps){
+  const byCat = {conv:0,cpc:0,alo:0,thd:0,imp:0};
+  const byStatus = {};
+  let total = 0;
+  reps.forEach(r => r.statuses.forEach(([name,count]) => {
+    total += count;
+    byCat[getCat(name)] += count;
+    const n = norm(name);
+    if (!byStatus[n]) byStatus[n] = { name: String(name).trim(), count:0 };
+    byStatus[n].count += count;
+  }));
+  return { total, byCat, byStatus };
+}
+function kpis(a){
+  const t = a.total || 1;
+  return {
+    alo:  (a.byCat.alo + a.byCat.cpc + a.byCat.conv) / t * 100,
+    cpc:  (a.byCat.cpc + a.byCat.conv) / t * 100,
+    conv: a.byCat.conv / t * 100,
+    thd:  a.byCat.thd / t * 100,
+    imp:  a.byCat.imp / t * 100,
+    total: a.total
+  };
+}
+const fmtPct = v => v.toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}) + '%';
+const fmtInt = v => v.toLocaleString('pt-BR');
+function weekday(dateStr){ const [y,m,d] = dateStr.split('-').map(Number); return new Date(y,m-1,d).getDay(); }
+const covers = (r, h) => h >= r.h1 && h < r.h2;
+const windowLabel = r => `${String(r.h1).padStart(2,'0')}h–${String(r.h2).padStart(2,'0')}h`;
+const fmtDate = ds => { const [y,m,d] = ds.split('-'); return `${d}/${m}/${y}`; };
+const dateLabel = r => r.d1 === r.d2 ? fmtDate(r.d1) : `${fmtDate(r.d1)} a ${fmtDate(r.d2)}`;
+function coveredDays(r){
+  // dias da semana cobertos pelo período do relatório (máx. 7 dias)
+  const out = new Set();
+  const [y1,m1,dd1] = r.d1.split('-').map(Number);
+  const [y2,m2,dd2] = r.d2.split('-').map(Number);
+  let cur = new Date(y1,m1-1,dd1); const end = new Date(y2,m2-1,dd2);
+  let i = 0;
+  while (cur <= end && i < 7){ out.add(cur.getDay()); cur.setDate(cur.getDate()+1); i++; }
+  return out;
+}
+function dayBuckets(reps){
+  // cada relatório conta em todos os dias da semana do seu período
+  const out = {};
+  DAY_ORDER.forEach(d => {
+    const sub = reps.filter(r => coveredDays(r).has(d));
+    if (sub.length) out[d] = kpis(agg(sub));
+  });
+  return out;
+}
+function hourBuckets(reps){
+  // cada relatório conta em todas as horas da sua janela de atuação
+  const out = {};
+  HOURS.forEach(h => {
+    const sub = reps.filter(r => covers(r, h));
+    if (sub.length) out[h] = kpis(agg(sub));
+  });
+  return out;
+}
+function aggOps(reps){
+  // agrega tabulações por operador: Alô = alo+cpc+conv (mesma hierarquia dos KPIs)
+  const out = {};
+  reps.forEach(r => {
+    if (!r.ops) return;
+    Object.entries(r.ops).forEach(([op, sts]) => {
+      const o = out[op] = out[op] || { tab:0, alo:0, cpc:0, conv:0, dur:0 };
+      Object.entries(sts).forEach(([st, v]) => {
+        const n = v[0] || 0, d = v[1] || 0;
+        const cat = getCat(st);
+        o.tab += n; o.dur += d;
+        if (cat === 'alo' || cat === 'cpc' || cat === 'conv') o.alo += n;
+        if (cat === 'cpc' || cat === 'conv') o.cpc += n;
+        if (cat === 'conv') o.conv += n;
+      });
+    });
+  });
+  return out;
+}
+function groupKpis(reps, keyFn){
+  const groups = {};
+  reps.forEach(r => { const k = keyFn(r); (groups[k] = groups[k] || []).push(r); });
+  const out = {};
+  Object.keys(groups).forEach(k => out[k] = kpis(agg(groups[k])));
+  return out;
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  renderTabs(); renderNav(); renderKPIs(); renderInsights();
+  renderHourChart(); renderTabHora(); renderDayChart(); renderHeatmap();
+  renderDonut(); renderStatusTable(); renderOperators(); renderBestSlots(); renderCampTable();
+}
+function campNames(){ return [...new Set(reports.map(r => r.camp))].sort(); }
+
+function renderNav(){
+  document.getElementById('navInfo').textContent = `${reports.length} relatório(s) · ${fmtInt(reports.reduce((s,r)=>s+r.statuses.reduce((a,[,c])=>a+c,0),0))} discagens`;
+}
+function renderTabs(){
+  const tabs = ['<button class="camp-tab'+(curCamp==='ALL'?' active':'')+'" onclick="setCamp(\'ALL\')">Todas as campanhas</button>']
+    .concat(campNames().map(c => `<button class="camp-tab${curCamp===c?' active':''}" onclick="setCamp('${c.replace(/'/g,"\\'")}')">${c}</button>`));
+  document.getElementById('campTabs').innerHTML = tabs.join('');
+  const perLabel = curPeriod === 'custom' && curD1 && curD2
+    ? `${fmtDate(curD1)} a ${fmtDate(curD2)}`
+    : {all:'todo o período', today:'hoje', '7':'últimos 7 dias', '30':'últimos 30 dias'}[curPeriod] || 'todo o período';
+  document.getElementById('heroSub').textContent = (curCamp==='ALL'?'Todas as campanhas':curCamp) + ' · ' + perLabel;
+}
+function setCamp(c){ curCamp = c; renderAll(); }
+function setPeriod(p){
+  const cp = document.getElementById('customPeriod');
+  if (p === 'custom'){
+    cp.style.display = 'flex';
+    const today = new Date().toISOString().slice(0,10);
+    if (!document.getElementById('perD1').value) document.getElementById('perD1').value = today.slice(0,8) + '01';
+    if (!document.getElementById('perD2').value) document.getElementById('perD2').value = today;
+    setCustomPeriod();
+  } else {
+    cp.style.display = 'none';
+    curPeriod = p;
+    renderAll();
+  }
+}
+function setCustomPeriod(){
+  const a = document.getElementById('perD1').value, b = document.getElementById('perD2').value;
+  if (!a || !b) return;
+  if (b < a){ alert('A data final deve ser igual ou posterior à inicial.'); return; }
+  curPeriod = 'custom'; curD1 = a; curD2 = b;
+  renderAll();
+}
+
+function renderKPIs(){
+  const k = kpis(agg(dialReports()));
+  const cards = [
+    { label:'Discado',     icon:'📋', val:fmtInt(k.total), color:'var(--white)',        meta:'ligações no filtro' },
+    { label:'ALO %',       icon:'📞', val:fmtPct(k.alo),  color:'var(--green-bright)', meta:'atendidas por humano' },
+    { label:'CPC %',       icon:'🎯', val:fmtPct(k.cpc),  color:'var(--blue)',         meta:'contato c/ pessoa certa' },
+    { label:'Conversão %', icon:'✅', val:fmtPct(k.conv), color:'var(--amber)',        meta:'promessa / boleto / acordo' },
+    { label:'THD %',       icon:'🤖', val:fmtPct(k.thd),  color:'var(--red)',          meta:'tratadas pelo discador' },
+  ];
+  document.getElementById('kpiStrip').innerHTML = cards.map(c => `
+    <div class="kpi">
+      <div class="kpi-accent" style="background:${c.color}"></div>
+      <div class="kpi-icon">${c.label} <span style="font-size:16px">${c.icon}</span></div>
+      <div class="kpi-number" style="color:${c.color}">${c.val}</div>
+      <div class="kpi-meta">${c.meta}</div>
+    </div>`).join('');
+}
+
+function renderInsights(){
+  const reps = dialReports();
+  const wrap = document.getElementById('insightsWrap');
+  if (!reps.length){ wrap.innerHTML = '<div class="insight"><div class="insight-emoji">📂</div><div><div class="insight-title">Sem dados no filtro</div><div class="insight-desc">Importe relatórios do discador para gerar insights.</div></div></div>'; return; }
+
+  const byHour = hourBuckets(reps);
+  const bestH = Object.entries(byHour).sort((a,b) => b[1].alo - a[1].alo)[0];
+  const byDay = dayBuckets(reps);
+  const bestD = Object.entries(byDay).sort((a,b) => b[1].alo - a[1].alo)[0];
+  const byCamp = groupKpis(reports.filter(r => r.src !== 'calls'), r => r.camp);
+  const bestC = Object.entries(byCamp).sort((a,b) => b[1].conv - a[1].conv)[0];
+  const hourSpread = Object.keys(byHour).length;
+
+  const ins = [];
+  ins.push({ e:'🏆', t:`Melhor horário: ${bestH[0]}h–${+bestH[0]+1}h`,
+    d: hourSpread > 1 ? `ALO de ${fmtPct(bestH[1].alo)} nessa janela. Concentre maior volume de discagem aqui.` : `Único horário com dados até agora (ALO ${fmtPct(bestH[1].alo)}). Importe relatórios de outras janelas para comparar.` });
+  ins.push({ e:'📅', t:`Melhor dia: ${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][bestD[0]]}`,
+    d: Object.keys(byDay).length > 1 ? `ALO médio de ${fmtPct(bestD[1].alo)} e conversão de ${fmtPct(bestD[1].conv)}.` : `Único dia com dados (ALO ${fmtPct(bestD[1].alo)}). Acumule mais dias para a comparação.` });
+  ins.push({ e:'🚀', t:`${bestC[0]} lidera conversão`,
+    d:`Conversão de ${fmtPct(bestC[1].conv)} com ALO de ${fmtPct(bestC[1].alo)} no total acumulado.` });
+  wrap.innerHTML = ins.map(i => `<div class="insight"><div class="insight-emoji">${i.e}</div><div><div class="insight-title">${i.t}</div><div class="insight-desc">${i.d}</div></div></div>`).join('');
+}
+
+function mkChart(id, cfg){
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), cfg);
+}
+const axisOpts = {
+  x:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11} } },
+  y:{ grid:{ color:'rgba(255,255,255,0.07)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11}, callback:v=>v+'%' }, min:0 }
+};
+
+function renderHourChart(){
+  const byHour = hourBuckets(dialReports());
+  const labels = HOURS.map(h => String(h).padStart(2,'0')+'h');
+  const pick = m => HOURS.map(h => byHour[h] ? +byHour[h][m].toFixed(1) : null);
+  mkChart('chartHora', {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'ALO%',  data:pick('alo'),  borderColor:'#52c898', backgroundColor:'rgba(82,200,152,0.08)', tension:0.4, fill:true, pointRadius:4, spanGaps:true, borderWidth:2 },
+      { label:'CPC%',  data:pick('cpc'),  borderColor:'#4a9eff', tension:0.4, pointRadius:3, spanGaps:true, borderWidth:2 },
+      { label:'Conv%', data:pick('conv'), borderColor:'#f5a623', tension:0.4, pointRadius:3, spanGaps:true, borderWidth:2 },
+      { label:'THD%',  data:pick('thd'),  borderColor:'#e8574a', tension:0.4, pointRadius:3, spanGaps:true, borderWidth:1.5, borderDash:[5,4] },
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'rgba(255,255,255,0.6)', font:{size:10}, boxWidth:12 } } }, scales:{ ...axisOpts, y:{...axisOpts.y, max:100} } }
+  });
+}
+
+function renderTabHora(){
+  const reps = callReports();
+  const row = document.getElementById('tabHoraRow');
+  if (!reps.length){
+    row.style.display = 'none';
+    if (charts['chartTabHora']){ charts['chartTabHora'].destroy(); delete charts['chartTabHora']; }
+    return;
+  }
+  row.style.display = '';
+  const byH = {};
+  reps.forEach(r => {
+    const b = byH[r.h1] = byH[r.h1] || {conv:0,cpc:0,alo:0,thd:0,imp:0,total:0};
+    r.statuses.forEach(([n,c]) => { b[getCat(n)] += c; b.total += c; });
+  });
+  const hrs = HOURS.filter(h => byH[h]);
+  const counts = m => hrs.map(h => byH[h][m]);
+  mkChart('chartTabHora', {
+    type:'bar',
+    data:{ labels: hrs.map(h => String(h).padStart(2,'0')+'h'), datasets:[
+      { label:'Conversão', data:counts('conv'), backgroundColor:'rgba(245,166,35,0.85)', stack:'s', borderRadius:3 },
+      { label:'CPC',       data:counts('cpc'),  backgroundColor:'rgba(74,158,255,0.7)',  stack:'s', borderRadius:3 },
+      { label:'Alô',       data:counts('alo'),  backgroundColor:'rgba(82,200,152,0.5)',  stack:'s', borderRadius:3 },
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'rgba(255,255,255,0.6)', font:{size:10}, boxWidth:12 } } },
+      scales:{
+        x:{ stacked:true, grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11} } },
+        y:{ stacked:true, grid:{ color:'rgba(255,255,255,0.07)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11} }, min:0 }
+      } }
+  });
+  const totalTab = hrs.reduce((s,h) => s + byH[h].total, 0);
+  const bestConv = hrs.slice().sort((a,b) => byH[b].conv - byH[a].conv)[0];
+  const withVol = hrs.filter(h => byH[h].total >= 5);
+  const bestRate = (withVol.length ? withVol : hrs).slice().sort((a,b) => (byH[b].conv/byH[b].total) - (byH[a].conv/byH[a].total))[0];
+  const chip = (emoji, txt) => `<div style="background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:7px 12px;font-size:11px;color:var(--white-70)">${emoji} ${txt}</div>`;
+  document.getElementById('tabHoraInsight').innerHTML =
+    chip('🏆', `Mais conversões: <strong style="color:var(--amber)">${bestConv}h–${bestConv+1}h</strong> (${byH[bestConv].conv} de ${byH[bestConv].total} tabulações)`) +
+    chip('🎯', `Maior taxa de conversão: <strong style="color:var(--green-bright)">${bestRate}h–${bestRate+1}h</strong> (${fmtPct(byH[bestRate].conv/byH[bestRate].total*100)})`) +
+    chip('Σ', `${fmtInt(totalTab)} tabulações no filtro`);
+  renderConvHeatmap(reps);
+}
+
+function renderConvHeatmap(reps){
+  // conversão dia × hora a partir das ligações (hora exata)
+  const cells = {};
+  reps.forEach(r => {
+    const d = weekday(r.d1);
+    const k = d + '-' + r.h1;
+    const c = cells[k] = cells[k] || { conv:0, total:0 };
+    r.statuses.forEach(([n,q]) => { if (getCat(n) === 'conv') c.conv += q; c.total += q; });
+  });
+  const rates = Object.values(cells).filter(c => c.total > 0).map(c => c.conv / c.total);
+  const min = Math.min(...rates, 1), max = Math.max(...rates, 0);
+  const color = v => {
+    const n = max > min ? (v - min) / (max - min) : 0.5;
+    return `rgba(${Math.round(13+n*39)},${Math.round(51+n*149)},${Math.round(40+n*44)},${(0.2+n*0.75).toFixed(2)})`;
+  };
+  let html = `<div class="heatmap-grid" style="grid-template-columns:46px repeat(${HOURS.length},1fr)">`;
+  html += '<div class="heatmap-header"></div>' + HOURS.map(h => `<div class="heatmap-header">${String(h).padStart(2,'0')}h</div>`).join('');
+  DAY_ORDER.forEach(d => {
+    html += `<div class="heatmap-row-label">${DAYS[d]}</div>`;
+    HOURS.forEach(h => {
+      const c = cells[d + '-' + h];
+      if (c && c.total > 0){
+        const rate = c.conv / c.total;
+        const low = c.total < 5 ? ' ·' : '';
+        html += `<div class="heatmap-cell" style="background:${color(rate)};color:rgba(255,255,255,${rate > (min+max)/2 ? 0.9 : 0.5})" title="${DAYS[d]} ${h}h: ${fmtPct(rate*100)} de conversão (${c.conv} de ${c.total} tabulações)${c.total < 5 ? ' · volume baixo' : ''}">${Math.round(rate*100)}%${low}</div>`;
+      } else {
+        html += `<div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div>`;
+      }
+    });
+  });
+  html += '</div>';
+  html += '<div style="font-size:10px;color:var(--white-40);margin-top:8px">" ·" ao lado do valor = menos de 5 tabulações na célula (pouca confiança)</div>';
+  document.getElementById('convHeatmapWrap').innerHTML = html;
+}
+
+function renderDayChart(){
+  const byDay = dayBuckets(dialReports());
+  const labels = DAY_ORDER.map(d => DAYS[d]);
+  const pick = m => DAY_ORDER.map(d => byDay[d] ? +byDay[d][m].toFixed(1) : null);
+  mkChart('chartDia', {
+    type:'bar',
+    data:{ labels, datasets:[
+      { label:'ALO%',  data:pick('alo'),  backgroundColor:'rgba(82,200,152,0.7)', borderRadius:4 },
+      { label:'CPC%',  data:pick('cpc'),  backgroundColor:'rgba(74,158,255,0.7)', borderRadius:4 },
+      { label:'Conv%', data:pick('conv'), backgroundColor:'rgba(245,166,35,0.7)', borderRadius:4 },
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'rgba(255,255,255,0.6)', font:{size:10}, boxWidth:12 } } }, scales:axisOpts }
+  });
+}
+
+function renderHeatmap(){
+  const reps = dialReports();
+  const cells = {}; // day-hour → kpis
+  DAY_ORDER.forEach(d => HOURS.forEach(h => {
+    const sub = reps.filter(r => coveredDays(r).has(d) && covers(r, h));
+    if (sub.length) cells[d+'-'+h] = kpis(agg(sub));
+  }));
+  const vals = Object.values(cells).map(k => k.alo);
+  const min = Math.min(...vals, 100), max = Math.max(...vals, 0);
+  const color = v => {
+    const n = max > min ? (v - min) / (max - min) : 0.5;
+    return `rgba(${Math.round(13+n*39)},${Math.round(51+n*149)},${Math.round(40+n*44)},${(0.2+n*0.75).toFixed(2)})`;
+  };
+  let html = `<div class="heatmap-grid" style="grid-template-columns:46px repeat(${HOURS.length},1fr)">`;
+  html += '<div class="heatmap-header"></div>' + HOURS.map(h => `<div class="heatmap-header">${String(h).padStart(2,'0')}h</div>`).join('');
+  DAY_ORDER.forEach(d => {
+    html += `<div class="heatmap-row-label">${DAYS[d]}</div>`;
+    HOURS.forEach(h => {
+      const c = cells[d+'-'+h];
+      if (c) html += `<div class="heatmap-cell" style="background:${color(c.alo)};color:rgba(255,255,255,${c.alo > (min+max)/2 ? 0.9 : 0.5})" title="${DAYS[d]} ${h}h: ALO ${fmtPct(c.alo)} · Conv ${fmtPct(c.conv)} · ${fmtInt(c.total)} lig.">${Math.round(c.alo)}%</div>`;
+      else html += `<div class="heatmap-cell" style="background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15)">·</div>`;
+    });
+  });
+  html += '</div>';
+  document.getElementById('heatmapWrap').innerHTML = html;
+}
+
+function renderDonut(){
+  const a = agg(dialReports());
+  const t = a.total || 1;
+  const data = CAT_ORDER.map(c => a.byCat[c]);
+  mkChart('chartDonut', {
+    type:'doughnut',
+    data:{ labels:CAT_ORDER.map(c => CATS[c].label), datasets:[{ data, backgroundColor:CAT_ORDER.map(c => CATS[c].color), borderWidth:0, hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ctx.label+': '+fmtInt(ctx.parsed)+' ('+fmtPct(ctx.parsed/t*100)+')' } } } }
+  });
+  document.getElementById('donutLegend').innerHTML = CAT_ORDER.map(c =>
+    `<div class="donut-item"><span class="donut-label"><span class="donut-dot" style="background:${CATS[c].color}"></span>${CATS[c].label}</span><span class="donut-pct">${fmtPct(a.byCat[c]/t*100)}</span></div>`).join('');
+}
+
+function renderStatusTable(){
+  const a = agg(dialReports());
+  const t = a.total || 1;
+  const rows = Object.values(a.byStatus).sort((x,y) => y.count - x.count);
+  const maxC = rows.length ? rows[0].count : 1;
+  document.querySelector('#statusTable tbody').innerHTML = rows.map(r => {
+    const cat = getCat(r.name);
+    return `<tr>
+      <td>${r.name}</td>
+      <td><span class="pill ${CATS[cat].pill}">${CATS[cat].label}</span></td>
+      <td>${fmtInt(r.count)}</td>
+      <td><div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:${(r.count/maxC*100).toFixed(0)}%;background:${CATS[cat].color}"></div></div>${fmtPct(r.count/t*100)}</div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--white-40)">Sem dados</td></tr>';
+}
+
+function renderOperators(){
+  const ops = aggOps(dialReports());
+  const names = Object.keys(ops).sort((a,b) => ops[b].alo - ops[a].alo || ops[b].tab - ops[a].tab);
+  const label = document.getElementById('opSectionLabel');
+  const row = document.getElementById('opRow');
+  if (!names.length){
+    label.style.display = 'none'; row.style.display = 'none';
+    if (charts['chartOps']){ charts['chartOps'].destroy(); delete charts['chartOps']; }
+    return;
+  }
+  label.style.display = ''; row.style.display = '';
+  const firstName = n => n.split(' ').slice(0,2).join(' ');
+  mkChart('chartOps', {
+    type:'bar',
+    data:{ labels: names.map(firstName), datasets:[
+      { label:'Alô',       data: names.map(n => ops[n].alo),  backgroundColor:'rgba(82,200,152,0.7)', borderRadius:4 },
+      { label:'CPC',       data: names.map(n => ops[n].cpc),  backgroundColor:'rgba(74,158,255,0.7)', borderRadius:4 },
+      { label:'Conversão', data: names.map(n => ops[n].conv), backgroundColor:'rgba(245,166,35,0.85)', borderRadius:4 },
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'rgba(255,255,255,0.6)', font:{size:10}, boxWidth:12 } } },
+      scales:{
+        x:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11} } },
+        y:{ grid:{ color:'rgba(255,255,255,0.07)' }, ticks:{ color:'rgba(255,255,255,0.4)', font:{size:11}, precision:0 }, min:0 }
+      } }
+  });
+  const fmtTma = (dur, tab) => {
+    if (!tab) return '—';
+    const s = Math.round(dur / tab);
+    return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  };
+  const bar = (v,color) => `<div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:${Math.min(v,100).toFixed(0)}%;background:${color}"></div></div>${fmtPct(v)}</div>`;
+  document.querySelector('#opTable tbody').innerHTML = names.map(n => {
+    const o = ops[n];
+    const cpcPct = o.alo ? o.cpc/o.alo*100 : 0;
+    const convPct = o.alo ? o.conv/o.alo*100 : 0;
+    return `<tr>
+      <td>${n}</td>
+      <td>${fmtInt(o.tab)}</td>
+      <td style="color:var(--green-bright);font-weight:600">${fmtInt(o.alo)}</td>
+      <td>${fmtInt(o.cpc)}</td>
+      <td>${bar(cpcPct,'var(--blue)')}</td>
+      <td>${fmtInt(o.conv)}</td>
+      <td>${bar(convPct,'var(--amber)')}</td>
+      <td>${fmtTma(o.dur, o.tab)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function bestWindow(camp){
+  const reps = reports.filter(r => r.camp === camp && r.src !== 'calls');
+  const byHour = hourBuckets(reps);
+  const byDay = dayBuckets(reps);
+  const bh = Object.entries(byHour).sort((a,b) => b[1].alo - a[1].alo)[0];
+  const bd = Object.entries(byDay).sort((a,b) => b[1].alo - a[1].alo)[0];
+  return {
+    hour: bh ? `${bh[0]}h–${+bh[0]+1}h` : '—',
+    day: bd ? ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][bd[0]] : '—',
+    aloPeak: bh ? fmtPct(bh[1].alo) : '—',
+    convPeak: bh ? fmtPct(Object.entries(byHour).sort((a,b)=>b[1].conv-a[1].conv)[0][1].conv) : '—',
+    single: Object.keys(byHour).length <= 1
+  };
+}
+function renderBestSlots(){
+  document.getElementById('bestSlots').innerHTML = campNames().map(c => {
+    const w = bestWindow(c);
+    return `<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">${c}${w.single ? ' <span title="Poucos horários distintos — importe mais relatórios">⚠</span>' : ''}</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <div style="flex:1;background:rgba(82,200,152,0.1);border:1px solid rgba(82,200,152,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor hora</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#52c898">${w.hour}</div>
+        </div>
+        <div style="flex:1;background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.25);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:3px">Melhor dia</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#4a9eff">${w.day}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">ALO pico:</span><span style="font-size:11px;font-weight:600;color:#52c898">${w.aloPeak}</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.2)">|</span>
+        <span style="font-size:11px;color:rgba(255,255,255,0.4)">Conv pico:</span><span style="font-size:11px;font-weight:600;color:#f5a623">${w.convPeak}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCampTable(){
+  const bar = (v,color) => `<div class="bar-mini"><div class="bar-track"><div class="bar-fill" style="width:${Math.min(v,100).toFixed(0)}%;background:${color}"></div></div>${fmtPct(v)}</div>`;
+  document.querySelector('#campTable tbody').innerHTML = campNames().map(c => {
+    const reps = reports.filter(r => r.camp === c && r.src !== 'calls');
+    if (!reps.length) return '';
+    const k = kpis(agg(reps));
+    const w = bestWindow(c);
+    return `<tr>
+      <td>${c}</td><td>${reps.length}</td><td>${fmtInt(k.total)}</td>
+      <td>${bar(k.alo,'var(--green-bright)')}</td>
+      <td>${bar(k.cpc,'var(--blue)')}</td>
+      <td>${bar(k.conv,'var(--amber)')}</td>
+      <td>${bar(k.thd,'var(--red)')}</td>
+      <td style="color:var(--green-bright)">${w.hour}</td>
+      <td style="color:var(--blue)">${w.day}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ================= MAPPING MODAL ================= */
+function renderMapList(){
+  const seen = {};
+  reports.forEach(r => r.statuses.forEach(([name]) => { seen[norm(name)] = String(name).trim(); }));
+  Object.keys(DEFAULT_MAP).forEach(n => { if(!seen[n]) seen[n] = n; });
+  document.getElementById('mapList').innerHTML = Object.keys(seen).sort().map(n => {
+    const cat = getCat(n);
+    return `<div class="map-row"><span class="map-name">${seen[n]}</span>
+      <select onchange="setMap('${n.replace(/'/g,"\\'")}', this.value)">
+        ${CAT_ORDER.map(c => `<option value="${c}" ${c===cat?'selected':''}>${CATS[c].label}</option>`).join('')}
+      </select></div>`;
+  }).join('');
+}
+function setMap(n, cat){ userMap[n] = cat; save(); }
+function resetMap(){ userMap = {}; save(); renderMapList(); renderAll(); }
+
+/* ================= REPORTS MODAL ================= */
+function renderRepList(){
+  const list = reports.slice().sort((a,b) => (b.d1 + String(b.h1).padStart(2,'0')) > (a.d1 + String(a.h1).padStart(2,'0')) ? 1 : -1);
+  document.getElementById('repList').innerHTML = list.map(r => {
+    const tot = r.statuses.reduce((s,[,c]) => s+c, 0);
+    const tag = r.src === 'full' ? ' <span class="pill pill-purple" style="font-size:9px">completo</span>' : r.src === 'calls' ? ' <span class="pill pill-blue" style="font-size:9px">ligações</span>' : r.src === 'daily' ? ' <span class="pill pill-green" style="font-size:9px">daily</span>' : '';
+    return `<div class="rep-row">
+      <span style="flex:1;color:var(--white)">${r.camp}${tag}</span>
+      <span style="color:var(--white-40)">${dateLabel(r)} · ${windowLabel(r)}</span>
+      <span style="color:var(--white-70)">${fmtInt(tot)} lig.</span>
+      <button class="del" onclick="delReport('${r.id}')">Excluir</button>
+    </div>`;
+  }).join('') || '<div class="empty-state">Nenhum relatório importado.</div>';
+}
+function delReport(id){ reports = reports.filter(r => r.id !== id); save(); renderRepList(); renderAll(); }
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({reports, userMap}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'controldesk_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+function importJSON(file){
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const data = JSON.parse(fr.result);
+      if (Array.isArray(data.reports)) { reports = data.reports; userMap = data.userMap || {}; save(); renderRepList(); renderAll(); }
+      else alert('Arquivo de backup inválido.');
+    } catch(e){ alert('Erro ao ler backup: ' + e.message); }
+  };
+  fr.readAsText(file);
+}
+
+/* ================= XLSX IMPORT ================= */
+function handleFiles(files){
+  [...files].forEach(f => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        if (/\.csv$/i.test(f.name)){
+          let txt = new TextDecoder('utf-8').decode(fr.result);
+          if (txt.includes('�')) txt = new TextDecoder('windows-1252').decode(fr.result);
+          const full = parseFullCsv(txt);
+          if (full){ pendingQueue.push({ fileName: f.name, full }); showNextPending(); return; }
+          // senão, cai no leitor genérico abaixo (CSV com cabeçalho)
+        }
+        const wb = XLSX.read(fr.result, {type:'array'});
+        // varre todas as abas — permite consolidar Detalhado + Daily + Ligações em 1 arquivo
+        let found = 0;
+        wb.SheetNames.forEach(sn => {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
+          const label = wb.SheetNames.length > 1 ? `${f.name} · aba "${sn}"` : f.name;
+          const parsed = parseReport(rows);
+          if (parsed.length) { pendingQueue.push({ fileName: label, statuses: parsed }); found++; return; }
+          const daily = parseDaily(rows, sn);
+          if (daily) { pendingQueue.push({ fileName: label, daily }); found++; return; }
+          const calls = parseCalls(rows);
+          if (calls) { pendingQueue.push({ fileName: label, calls }); found++; }
+        });
+        if (found) showNextPending();
+        else alert(`"${f.name}": nenhuma aba em formato reconhecido. Esperado: Relatório Detalhado (Status/Total), Daily mensal TotalIP ou Relatório de Ligações (Status/Horário).`);
+      } catch(e){ alert(`Erro ao ler "${f.name}": ` + e.message); }
+    };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function parseReport(rows){
+  let hIdx = -1, sCol = -1, tCol = -1;
+  for (let i = 0; i < Math.min(rows.length, 10); i++){
+    const cells = rows[i].map(c => norm(c));
+    const s = cells.indexOf('STATUS');
+    const t = cells.indexOf('TOTAL');
+    if (s >= 0 && t >= 0){ hIdx = i; sCol = s; tCol = t; break; }
+  }
+  if (hIdx < 0) return [];
+  const out = [];
+  for (let i = hIdx+1; i < rows.length; i++){
+    const name = rows[i][sCol];
+    const val = parseFloat(rows[i][tCol]);
+    if (name && String(name).trim() && !isNaN(val) && val > 0) out.push([String(name).trim(), val]);
+  }
+  return out;
+}
+function parseDaily(rows, fileName){
+  // Daily mensal TotalIP: 1ª linha = "Campanha  dd/mm/aaaa - dd/mm/aaaa" + dias do mês nas colunas
+  if (!rows.length) return null;
+  const head = rows[0] || [];
+  let totIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 8); i++){
+    if (norm(rows[i][0] || '').startsWith('TOTAL DE DISCAGENS')) { totIdx = i; break; }
+  }
+  if (totIdx < 0) return null;
+  const dayCols = [];
+  for (let c = 1; c < head.length; c++){
+    const v = parseInt(head[c]);
+    if (!isNaN(v) && v >= 1 && v <= 31) dayCols.push([c, v]);
+  }
+  if (!dayCols.length) return null;
+  const title = String(head[0] || '');
+  const pm = title.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const now = new Date();
+  const month = pm ? pm[2] : String(now.getMonth()+1).padStart(2,'0');
+  const year  = pm ? pm[3] : String(now.getFullYear());
+  const camp = (title.split(/\s{2,}/)[0] || '').trim() || fileName.replace(/\.[^.]+$/,'');
+  const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+  const findRow = label => rows.find(r => norm(r[0] || '') === norm(label)) || [];
+  const thdRows = rows.filter(r => norm(r[0] || '').startsWith('THD - '));
+  const extraRows = [
+    'Desligado Sem Operadores Livres (Capacidade Operacional)',
+    'Abandono na Fila de Espera (Capacidade Operacional)',
+    'Rejeitada Operação (TNA)',
+    'Rota Indisponível (Capacidade Canais)',
+    'Rota Congestionada (Capacidade Canais)',
+    'Não Atende (Mailling)','Ocupado (Mailling)','Número Inválido (Mailling)','Outros'
+  ].map(findRow).filter(r => r.length);
+  const rAt = findRow('Atendidas'), rCpc = findRow('CPC'), rConv = findRow('Conversão');
+  const days = [];
+  dayCols.forEach(([c, dayN]) => {
+    if (!num(rows[totIdx][c])) return; // dia sem discagem
+    const statuses = [];
+    thdRows.forEach(r => { const v = num(r[c]); if (v > 0) statuses.push([String(r[0]).trim(), v]); });
+    extraRows.forEach(r => { const v = num(r[c]); if (v > 0) statuses.push([String(r[0]).trim(), v]); });
+    const at = num(rAt[c]), cpc = num(rCpc[c]), conv = num(rConv[c]);
+    if (conv > 0) statuses.push(['Conversão', conv]);
+    if (cpc - conv > 0) statuses.push(['CPC (sem conversão)', cpc - conv]);
+    if (at - cpc > 0) statuses.push(['Alô (demais atendidas)', at - cpc]);
+    if (statuses.length) days.push({ date: `${year}-${month}-${String(dayN).padStart(2,'0')}`, statuses });
+  });
+  return days.length ? { camp, days } : null;
+}
+function parseCalls(rows){
+  // Relatório de ligações: 1 linha por ligação, colunas Campanha / Status / Horário (timestamp)
+  let hIdx = -1, cSt = -1, cHor = -1, cCamp = -1;
+  for (let i = 0; i < Math.min(rows.length, 10); i++){
+    const cells = (rows[i] || []).map(c => norm(c));
+    const st = cells.indexOf('STATUS');
+    const hr = cells.findIndex(c => c === 'HORÁRIO' || c === 'HORARIO' || c.startsWith('HORÁRIO ') || c.startsWith('HORARIO '));
+    if (st >= 0 && hr >= 0){ hIdx = i; cSt = st; cHor = hr; cCamp = cells.indexOf('CAMPANHA'); break; }
+  }
+  if (hIdx < 0) return null;
+  const pad = n => String(n).padStart(2,'0');
+  const groups = {};
+  let total = 0;
+  for (let i = hIdx + 1; i < rows.length; i++){
+    const r = rows[i] || [];
+    const st = String(r[cSt] || '').trim();
+    const hor = r[cHor];
+    if (!st || hor === '' || hor == null) continue;
+    let date = null, hour = null;
+    if (hor instanceof Date){ date = `${hor.getFullYear()}-${pad(hor.getMonth()+1)}-${pad(hor.getDate())}`; hour = hor.getHours(); }
+    else {
+      const s = String(hor);
+      let m = s.match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2})/);
+      if (m){ date = `${m[1]}-${m[2]}-${m[3]}`; hour = +m[4]; }
+      else { m = s.match(/(\d{2})\/(\d{2})\/(\d{4})[ ,]+(\d{1,2})/); if (m){ date = `${m[3]}-${m[2]}-${m[1]}`; hour = +m[4]; } }
+    }
+    if (date == null || isNaN(hour)) continue;
+    const camp = cCamp >= 0 ? (String(r[cCamp] || '').trim() || 'Sem campanha') : 'Sem campanha';
+    const key = camp + '|' + date + '|' + hour;
+    const g = groups[key] = groups[key] || { camp, date, hour, st:{} };
+    g.st[st] = (g.st[st] || 0) + 1;
+    total++;
+  }
+  const out = Object.values(groups).map(g => ({ camp:g.camp, date:g.date, hour:g.hour, statuses:Object.entries(g.st) }));
+  return out.length ? { groups: out, total } : null;
+}
+function parseFullCsv(txt){
+  // Export completo do discador (CSV sem cabeçalho, ';'): col 17 = timestamp, col 19 = status,
+  // col 20 = operador (quando a ligação foi entregue a humano), col 22 = duração (s)
+  const lines = txt.split(/\r?\n/);
+  const groups = {};
+  let total = 0;
+  for (const line of lines){
+    if (!line.trim()) continue;
+    const c = line.split(';');
+    if (c.length < 20) continue;
+    const m = String(c[17] || '').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2})/);
+    const st = String(c[19] || '').trim();
+    if (!m || !st) continue;
+    const date = `${m[1]}-${m[2]}-${m[3]}`, hour = +m[4];
+    const key = date + '|' + hour;
+    const g = groups[key] = groups[key] || { date, hour, st:{}, ops:{} };
+    g.st[st] = (g.st[st] || 0) + 1;
+    const op = String(c[20] || '').trim();
+    if (op){
+      const o = g.ops[op] = g.ops[op] || {};
+      const e = o[st] = o[st] || [0,0]; // [qtde, duração total em s]
+      e[0]++;
+      const dur = parseInt(c[22]); if (!isNaN(dur)) e[1] += dur;
+    }
+    total++;
+  }
+  if (total < 10) return null; // evita falso positivo em CSVs de outro tipo
+  return { groups: Object.values(groups).map(g => ({ date:g.date, hour:g.hour, statuses:Object.entries(g.st), ops:g.ops })), total };
+}
+function showNextPending(){
+  if (!pendingQueue.length) return;
+  const p = pendingQueue[0];
+  document.getElementById('campList').innerHTML = campNames().map(c => `<option value="${c}">`).join('');
+  document.getElementById('impCampField').style.display = '';
+  document.getElementById('impHourField').style.display = '';
+  if (p.full){
+    const g = p.full.groups;
+    const dates = [...new Set(g.map(x => x.date))].sort();
+    const hrs = g.map(x => x.hour);
+    const nOps = new Set(g.flatMap(x => Object.keys(x.ops || {}))).size;
+    document.getElementById('importInfo').textContent = `${p.fileName} — Export completo do discador: ${fmtInt(p.full.total)} discagens com status e hora exata · ${dates.length > 1 ? fmtDate(dates[0]) + ' a ' + fmtDate(dates[dates.length-1]) : fmtDate(dates[0])} · ${Math.min(...hrs)}h–${Math.max(...hrs)+1}h${nOps ? ` · ${nOps} operador(es) identificado(s)` : ''}. Será criado 1 registro por hora, com TODOS os status (entra nos KPIs gerais). Informe só a campanha.`;
+    document.getElementById('impDateField').style.display = 'none';
+    document.getElementById('impHourField').style.display = 'none';
+  } else if (p.calls){
+    const g = p.calls.groups;
+    const camps = [...new Set(g.map(x => x.camp))];
+    const dates = [...new Set(g.map(x => x.date))].sort();
+    const hrs = g.map(x => x.hour);
+    document.getElementById('importInfo').textContent = `${p.fileName} — Relatório de ligações: ${fmtInt(p.calls.total)} tabulações · ${camps.join(', ')} · ${dates.length > 1 ? fmtDate(dates[0]) + ' a ' + fmtDate(dates[dates.length-1]) : fmtDate(dates[0])} · ${Math.min(...hrs)}h–${Math.max(...hrs)+1}h. Será criado 1 registro por hora exata da tabulação — tudo automático, só confirme.`;
+    document.getElementById('impCampField').style.display = 'none';
+    document.getElementById('impDateField').style.display = 'none';
+    document.getElementById('impHourField').style.display = 'none';
+  } else if (p.daily){
+    const nd = p.daily.days.length;
+    document.getElementById('importInfo').textContent = `${p.fileName} — Daily mensal de "${p.daily.camp}": ${nd} dia(s) com dados (${fmtDate(p.daily.days[0].date)} a ${fmtDate(p.daily.days[nd-1].date)}). Será criado 1 relatório por dia, automaticamente. Informe só a janela de atuação da campanha.`;
+    document.getElementById('impCamp').value = p.daily.camp;
+    document.getElementById('impDateField').style.display = 'none';
+  } else {
+    const tot = p.statuses.reduce((s,[,c]) => s+c, 0);
+    document.getElementById('importInfo').textContent = `${p.fileName} — ${p.statuses.length} status · ${fmtInt(tot)} discagens. Informe campanha, data e janela de horário.`;
+    document.getElementById('impCamp').value = '';
+    document.getElementById('impDateField').style.display = '';
+  }
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('impDateStart').value = today;
+  document.getElementById('impDateEnd').value = today;
+  const startSel = document.getElementById('impHourStart');
+  startSel.innerHTML = HOURS.map(h => `<option value="${h}">${String(h).padStart(2,'0')}h</option>`).join('');
+  startSel.value = 9;
+  syncHourEnd();
+  // tenta extrair data do nome do arquivo (ex.: "2026-06-10 134138")
+  const m = p.fileName.match(/(\d{4}-\d{2}-\d{2})/);
+  if (m){ document.getElementById('impDateStart').value = m[1]; document.getElementById('impDateEnd').value = m[1]; }
+  openModal('importModal');
+}
+function syncHourEnd(){
+  const h1 = parseInt(document.getElementById('impHourStart').value);
+  const endSel = document.getElementById('impHourEnd');
+  const prev = parseInt(endSel.value);
+  const opts = [];
+  for (let h = h1 + 1; h <= 20; h++) opts.push(`<option value="${h}">${String(h).padStart(2,'0')}h</option>`);
+  endSel.innerHTML = opts.join('');
+  endSel.value = (!isNaN(prev) && prev > h1) ? prev : Math.min(h1 + 4, 20);
+}
+function confirmImport(){
+  const p = pendingQueue[0];
+  const mkId = () => 'r' + Date.now() + Math.random().toString(36).slice(2,6);
+  if (p.full){
+    const camp = document.getElementById('impCamp').value.trim();
+    if (!camp){ alert('Informe o nome da campanha.'); return; }
+    p.full.groups.forEach(g => {
+      // reimportação substitui a mesma campanha/dia/hora; CSV completo substitui o Daily do mesmo dia
+      reports = reports.filter(r => !(r.src === 'full' && r.camp === camp && r.d1 === g.date && r.h1 === g.hour));
+      reports = reports.filter(r => !(r.src === 'daily' && r.camp === camp && r.d1 === g.date));
+      const rep = { id: mkId(), camp, d1: g.date, d2: g.date, h1: g.hour, h2: g.hour + 1, src:'full', statuses: g.statuses };
+      if (g.ops && Object.keys(g.ops).length) rep.ops = g.ops;
+      reports.push(rep);
+    });
+    pendingQueue.shift();
+    save();
+    closeModal('importModal');
+    renderAll();
+    if (pendingQueue.length) showNextPending();
+    return;
+  }
+  if (p.calls){
+    p.calls.groups.forEach(g => {
+      // reimportação substitui a mesma campanha/dia/hora
+      reports = reports.filter(r => !(r.src === 'calls' && r.camp === g.camp && r.d1 === g.date && r.h1 === g.hour));
+      reports.push({ id: mkId(), camp: g.camp, d1: g.date, d2: g.date, h1: g.hour, h2: g.hour + 1, src:'calls', statuses: g.statuses });
+    });
+    pendingQueue.shift();
+    save();
+    closeModal('importModal');
+    renderAll();
+    if (pendingQueue.length) showNextPending();
+    return;
+  }
+  const camp = document.getElementById('impCamp').value.trim();
+  const h1 = parseInt(document.getElementById('impHourStart').value);
+  const h2 = parseInt(document.getElementById('impHourEnd').value);
+  if (!camp){ alert('Informe o nome da campanha.'); return; }
+  if (!(h2 > h1)){ alert('O horário final deve ser maior que o inicial.'); return; }
+  if (p.daily){
+    // reimportação do mesmo daily substitui os dias já existentes da campanha
+    const newDates = new Set(p.daily.days.map(d => d.date));
+    reports = reports.filter(r => !(r.camp === camp && r.src === 'daily' && newDates.has(r.d1)));
+    // dias já cobertos pelo CSV completo (hora a hora) não entram — evita dupla contagem
+    p.daily.days.forEach(dd => {
+      if (reports.some(r => r.src === 'full' && r.camp === camp && r.d1 === dd.date)) return;
+      reports.push({ id: mkId(), camp, d1: dd.date, d2: dd.date, h1, h2, src:'daily', statuses: dd.statuses });
+    });
+  } else {
+    const d1 = document.getElementById('impDateStart').value;
+    const d2 = document.getElementById('impDateEnd').value;
+    if (!d1 || !d2){ alert('Informe o período da discagem.'); return; }
+    if (d2 < d1){ alert('A data final deve ser igual ou posterior à inicial.'); return; }
+    reports.push({ id: mkId(), camp, d1, d2, h1, h2, statuses: p.statuses });
+  }
+  pendingQueue.shift();
+  save();
+  closeModal('importModal');
+  renderAll();
+  if (pendingQueue.length) showNextPending();
+}
+function cancelImport(){ pendingQueue.shift(); closeModal('importModal'); if (pendingQueue.length) showNextPending(); }
+
+/* ================= DRAG & DROP ================= */
+let dragDepth = 0;
+document.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.getElementById('dropHint').style.display = 'flex'; });
+document.addEventListener('dragleave', e => { dragDepth--; if (dragDepth <= 0){ dragDepth = 0; document.getElementById('dropHint').style.display = 'none'; } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.getElementById('dropHint').style.display = 'none';
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+/* ================= MODALS ================= */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'importModal') o.classList.remove('open'); }));
+
+/* ================= INIT ================= */
+save();
+renderAll();
+</script>
+
+
+</body></html>
